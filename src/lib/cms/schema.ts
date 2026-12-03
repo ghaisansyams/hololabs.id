@@ -167,7 +167,7 @@ export const sections = [
         type: "list",
         itemLabel: "Babak",
         itemTitle: "mood",
-        hint: "Urutan babak bisa diubah dengan tanda panah. Gambar bawaan mengikuti urutan: Registrasi, Video Projection Mapping, Metahuman AI Assistant, Holo-Zero, Holo-Medis, AI Command Center, 3D Printing Showcase & Souvenir, Interactive DJ Visual Performance. Setelah urutan diubah, cek gambar tiap babak.",
+        hint: "Urutan babak bisa diubah dengan tanda panah. Gambar bawaan mengikuti urutan: Registrasi, Video Projection Mapping, Metahuman AI Assistant, Holo-Zero, Holo-Medis, AI Command Center, 3D Printing, Interactive DJ Visual Performance. Setelah urutan diubah, cek gambar tiap babak.",
         min: 3,
         max: 8,
         fields: [
@@ -176,7 +176,7 @@ export const sections = [
           ta("description", "Penjelasan", 360),
           t("minutes", "Durasi (mis. ±15 menit)", 20),
           chips("flow", "Alur yang dialami pengunjung (tombol bernomor)", { max: 5, itemMax: 22, hint: "Maksimal 5 tombol supaya rapi di layar HP. Kosongkan semuanya kalau babak ini tidak perlu alur." }),
-          vid("video", "Video babak (opsional)", "Unggah video dari komputer (MP4 atau WebM, maksimal 25 MB). Video diputar tanpa suara dan berulang, dengan gambar babak sebagai sampul, dan menggantikan foto babak ini. Kosongkan untuk memakai video bawaan (3D Printing Showcase & Souvenir dan Interactive DJ Visual Performance) atau tanpa video."),
+          vid("video", "Video babak (opsional)", "Unggah video dari komputer (MP4 atau WebM, maksimal 25 MB). Video diputar tanpa suara dan berulang, dengan gambar babak sebagai sampul, dan menggantikan foto babak ini. Kosongkan untuk memakai video bawaan (3D Printing dan Interactive DJ Visual Performance) atau tanpa video."),
           img("image", "Gambar babak", "Foto yang tampil di samping teks babak. Mengganti foto mematikan video bawaan babak itu. Kosongkan untuk memakai gambar bawaan. Holo-Medis memakai layar animasi bawaan, jadi isi foto di sini kalau mau menggantinya."),
         ],
       },

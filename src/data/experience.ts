@@ -83,7 +83,7 @@ export const experienceSteps: ExperienceStep[] = [
     image: "/showroom/40.jpg",
   },
   {
-    mood: "3D Printing Showcase & Souvenir",
+    mood: "3D Printing",
     title: "Ciptakan Karya, Wujudkan Imaji",
     description:
       "Dari dunia digital kembali ke dunia fisik. Kamu mengubah sebuah desain 3D sesuai seleramu, melihat printer membangunnya lapis demi lapis, lalu membawa pulang hasilnya sebagai suvenir.",
