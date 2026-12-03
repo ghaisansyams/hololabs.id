@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronRight, Clock3, Disc3, Gift, House, Printer, Projector, Stethoscope, Ticket, type LucideIcon } from "lucide-react";
+import { Bot, ChevronRight, Clock3, Disc3, House, MonitorPlay, Printer, Projector, Stethoscope, Ticket, type LucideIcon } from "lucide-react";
 import { canvas, drawHolomedis, drawTicket } from "@/components/home/stage/art";
-import { ShoeScene } from "@/components/home/shoe-scene";
 import { cn } from "@/lib/utils/cn";
 
 export interface StageStep {
@@ -19,8 +18,8 @@ export interface StageStep {
   video?: string;
 }
 
-/** One icon per chapter, in order: ticket, projector, DJ deck, doctor, home, printer, gift. */
-const CHAPTER_ICONS: LucideIcon[] = [Ticket, Projector, Disc3, Stethoscope, House, Printer, Gift];
+/** One icon per chapter, in order: registration, projector, digital human, smart home (Holo-Zero), doctor, control room, printer, DJ deck. */
+const CHAPTER_ICONS: LucideIcon[] = [Ticket, Projector, Bot, House, Stethoscope, MonitorPlay, Printer, Disc3];
 
 /** Words of the timeline, from the CMS ("Perjalanan"). */
 export interface StageText {
@@ -30,17 +29,22 @@ export interface StageText {
   flowHeading: string;
 }
 
-const MAX_CHAPTERS = 7; // one visual per chapter in VISUALS
+const MAX_CHAPTERS = 8; // one visual per chapter in VISUALS
 
 /**
- * The first and last chapters are the arrival and the send-off, not show acts,
- * so the timeline marks them MULAI / SELESAI instead of a number. The acts in
- * between are numbered from 1.
+ * With a start marker filled in (CMS), the first chapter is the arrival
+ * (Registrasi): it shows that marker instead of a number. The same goes for
+ * an end marker and the last chapter. The acts in between are numbered from 1;
+ * with both markers empty every chapter is a numbered act.
  */
+const hasStart = (count: number, text: StageText) => count > 2 && Boolean(text.startTag);
+const hasEnd = (count: number, text: StageText) => count > 2 && Boolean(text.endTag);
+
 function chapterLabel(i: number, count: number, text: StageText) {
-  if (count > 2 && i === 0) return { edge: text.startTag, num: null };
-  if (count > 2 && i === count - 1) return { edge: text.endTag, num: null };
-  return { edge: null, num: count > 2 ? i : i + 1 };
+  const start = hasStart(count, text);
+  if (start && i === 0) return { edge: text.startTag, num: null };
+  if (hasEnd(count, text) && i === count - 1) return { edge: text.endTag, num: null };
+  return { edge: null, num: i + 1 - (start ? 1 : 0) };
 }
 
 /** The guest's path through a chapter: numbered steps joined by chevrons. */
@@ -77,17 +81,17 @@ function CanvasArt({ kind }: { kind: "ticket" | "holomedis" }) {
   return <div ref={ref} className="flex size-full items-center justify-center bg-[#0a0716] p-4" />;
 }
 
-/** The picture of each chapter, in order. Photo chapters can be replaced from the CMS. */
-const VISUALS: ({ art: "ticket" | "holomedis" } | { scene: "shoe"; src: string } | { src: string; position: string; video?: string })[] = [
-  { art: "ticket" },
+/** The built-in picture of each chapter, in order. A photo or video set in the CMS replaces it. */
+const VISUALS: ({ art: "holomedis" } | { src: string; position: string; video?: string })[] = [
+  { src: "/showroom/13.jpg", position: "50% 55%" },
   { src: "/experience/journey-of-life.jpg", position: "50% 40%" },
+  { src: "/experience/metahuman.jpg", position: "50% 40%" },
+  { src: "/experience/smarthome.jpg", position: "50% 40%" },
+  { art: "holomedis" },
+  { src: "/showroom/40.jpg", position: "50% 50%" },
+  { src: "/experience/print3d.jpg", position: "60% 50%", video: "/experience/dragon-print.mp4" },
   // the DJ video is portrait: frame its lower part so the DJ stays in view
   { src: "/experience/dj.jpg", position: "50% 80%", video: "/experience/dj-beat.mp4" },
-  { art: "holomedis" },
-  { src: "/showroom/32.jpg", position: "50% 40%" },
-  { src: "/experience/print3d.jpg", position: "60% 50%", video: "/experience/dragon-print.mp4" },
-  // the finale: the 3D-printed sneaker, printed as the panel scrolls in (picture only without WebGL)
-  { scene: "shoe", src: "/experience/finale-shoe.jpg" },
 ];
 
 /**
@@ -101,7 +105,7 @@ export function ExperienceStage({ steps, text }: { steps: StageStep[]; text: Sta
   const act = (n: number) => `${text.actWord} ${String(n).padStart(2, "0")}`.trim();
   const list = steps.slice(0, MAX_CHAPTERS);
   const count = list.length;
-  const acts = count > 2 ? count - 2 : count;
+  const acts = count - (hasStart(count, text) ? 1 : 0) - (hasEnd(count, text) ? 1 : 0);
   const [active, setActive] = useState(0);
   const items = useRef<(HTMLLIElement | null)[]>([]);
 
@@ -189,7 +193,13 @@ export function ExperienceStage({ steps, text }: { steps: StageStep[]; text: Sta
             const { edge, num } = chapterLabel(i, count, text);
             const Icon = CHAPTER_ICONS[i % CHAPTER_ICONS.length];
             const v = VISUALS[i % VISUALS.length];
-            const photo = "art" in v ? "" : "scene" in v ? v.src : st.image || v.src;
+            const builtIn = "src" in v ? v.src : "";
+            // a photo from the CMS replaces the built-in picture, whatever kind it is
+            const ownImage = Boolean(st.image) && st.image !== builtIn;
+            const photo = ownImage ? (st.image as string) : builtIn;
+            const position = "position" in v ? v.position : "50% 50%";
+            // an uploaded video wins; the built-in video plays only while the built-in photo is in use
+            const clip = st.video || (!ownImage && "video" in v ? v.video : "");
             return (
               <li
                 key={i}
@@ -219,7 +229,7 @@ export function ExperienceStage({ steps, text }: { steps: StageStep[]; text: Sta
                       ) : null}
                     </p>
                     <h2 className="mt-4 font-display text-[1.65rem] font-semibold uppercase leading-[1.08] text-ink sm:text-4xl">{st.mood}</h2>
-                    <p className="mt-2 bg-gradient-to-r from-cyan via-[#a5b4fc] to-[#f0abfc] bg-clip-text text-sm font-semibold text-transparent sm:text-base">{st.title}</p>
+                    {st.title ? <p className="mt-2 bg-gradient-to-r from-cyan via-[#a5b4fc] to-[#f0abfc] bg-clip-text text-sm font-semibold text-transparent sm:text-base">{st.title}</p> : null}
                     <p className="mt-4 text-[0.9375rem] leading-7 text-ink-soft sm:text-base sm:leading-8">{st.description}</p>
                     {st.flow?.length ? (
                       <div className="mt-5 border-t border-white/10 pt-4">
@@ -229,13 +239,9 @@ export function ExperienceStage({ steps, text }: { steps: StageStep[]; text: Sta
                     ) : null}
                   </div>
                   <div className="relative aspect-[1400/1140] overflow-hidden rounded-2xl border border-white/10 bg-[#0a0716]">
-                    {"art" in v ? (
-                      <CanvasArt kind={v.art} />
-                    ) : "scene" in v ? (
-                      <ShoeScene fallback={v.src} />
-                    ) : st.video || (v.video && (!st.image || st.image === v.src)) ? (
-                      <video src={st.video || v.video} poster={photo} autoPlay muted loop playsInline preload="metadata" aria-hidden className="absolute inset-0 size-full object-cover" style={{ objectPosition: v.position }} />
-                    ) : (
+                    {clip ? (
+                      <video src={clip} poster={photo || undefined} autoPlay muted loop playsInline preload="metadata" aria-hidden className="absolute inset-0 size-full object-cover" style={{ objectPosition: position }} />
+                    ) : ownImage || "src" in v ? (
                       <Image
                         src={photo}
                         alt={st.title}
@@ -243,8 +249,10 @@ export function ExperienceStage({ steps, text }: { steps: StageStep[]; text: Sta
                         unoptimized={photo.startsWith("/media/")}
                         sizes="(min-width: 1280px) 480px, (min-width: 768px) 40vw, 100vw"
                         className="object-cover"
-                        style={{ objectPosition: v.position }}
+                        style={{ objectPosition: position }}
                       />
+                    ) : (
+                      <CanvasArt kind={(v as { art: "holomedis" }).art} />
                     )}
                   </div>
                 </div>

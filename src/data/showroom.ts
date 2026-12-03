@@ -72,7 +72,7 @@ export const showroomZones: ShowroomZone[] = [
     photos: ["/showroom/17.jpg", "/showroom/15.jpg"],
     name: "Panggung DJ",
     description:
-      "Panggung DJ berada di tengah aula, berhadapan dengan layar utama. Musik dari DJ menjadi pemicu visual di layar, sesuai konsep pertunjukan DJ interaktif pada babak Rasakan Irama.",
+      "Panggung DJ berada di tengah aula, berhadapan dengan layar utama. Musik dari DJ menjadi pemicu visual di layar, sesuai konsep pertunjukan DJ interaktif pada babak Interactive DJ Visual Performance.",
   },
   {
     id: "breakout",
