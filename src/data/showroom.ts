@@ -28,6 +28,9 @@ export interface ShowroomZone {
 /** The plan picture and its size in pixels; zone shapes are in these pixels. */
 export const PLAN_IMAGE = { src: "/showroom/denah-lantai-dasar.jpg", width: 1784, height: 621 };
 
+/** The mezzanine plan: same size as the ground floor picture (cropped from the client's render, without the dimension lines). */
+export const PLAN_IMAGE_UPPER = { src: "/showroom/denah-mezzanine.jpg" };
+
 /**
  * HOLOLABS internal offices on the plan picture (Technical Room and MAC at the top left, Green Room
  * and Storage General at the bottom left): blurred on the site, not selectable.
@@ -111,8 +114,8 @@ export const showroomZones: ShowroomZone[] = [
   {
     id: "viewing",
     floor: "mezzanine",
-    shape: { kind: "rect", x: 274, y: 36, w: 700, h: 206 },
-    badge: [624, 140],
+    shape: { kind: "rect", x: 252, y: 12, w: 706, h: 206 },
+    badge: [380, 62],
     tag: "Kursi Penonton",
     photos: ["/showroom/35.jpg", "/showroom/34.jpg", "/showroom/36.jpg"],
     name: "Kursi Penonton",
@@ -130,6 +133,7 @@ export const showroomDefaults = {
   floorUpper: floorLabels.mezzanine,
   swipeHint: "Geser denah ke samping untuk melihat area parkir.",
   planImage: PLAN_IMAGE.src,
+  planImageUpper: PLAN_IMAGE_UPPER.src,
   note: "",
   zones: showroomZones.map((z) => ({
     name: z.name,

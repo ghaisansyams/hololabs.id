@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { floorLabels, internalRooms, PLAN_IMAGE, showroomZones, type Floor, type ShowroomZone } from "@/data/showroom";
+import { floorLabels, internalRooms, PLAN_IMAGE, PLAN_IMAGE_UPPER, showroomZones, type Floor, type ShowroomZone } from "@/data/showroom";
 import type React from "react";
 import { cn } from "@/lib/utils/cn";
 
@@ -23,6 +23,8 @@ export interface MapText {
   swipeHint: string;
   /** The plan picture (CMS upload or the built-in render). */
   planImage: string;
+  /** The mezzanine plan picture (CMS upload or the built-in render). */
+  planImageUpper: string;
   note: string;
 }
 
@@ -33,13 +35,14 @@ const FLOORS: Floor[] = ["ground", "mezzanine"];
  * shown large on top, the plan below it: the realistic top-view render of the
  * building and the parking lot, with every zone a button laid over its room
  * (outline, number badge, name on hover and when selected; keyboard
- * accessible). The second-floor tab dims and blurs the picture and shows the
- * audience seating over the top band of the hall. On phones the plan keeps a
+ * accessible). The mezzanine tab swaps in the mezzanine plan picture and shows the
+ * audience seating over its top band. On phones the plan keeps a
  * readable size and scrolls sideways.
  */
 export function ShowroomMap({ zones, text }: { zones: ZoneText[]; text: MapText }) {
   const { note } = text;
-  const planSrc = text.planImage || PLAN_IMAGE.src;
+  const groundSrc = text.planImage || PLAN_IMAGE.src;
+  const upperSrc = text.planImageUpper || PLAN_IMAGE_UPPER.src;
   const { width: PW, height: PH } = PLAN_IMAGE;
   const floorName: Record<Floor, string> = {
     ground: text.floorGround || floorLabels.ground,
@@ -55,6 +58,7 @@ export function ShowroomMap({ zones, text }: { zones: ZoneText[]; text: MapText 
   const groundZones = all.filter((z) => z.floor === "ground");
   const upperZones = all.filter((z) => z.floor === "mezzanine");
   const ground = floor === "ground";
+  const planSrc = ground ? groundSrc : upperSrc;
 
   function select(zone: (typeof all)[number]) {
     setActiveId(zone.id);
@@ -160,9 +164,6 @@ export function ShowroomMap({ zones, text }: { zones: ZoneText[]; text: MapText 
           <div className="-mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
             <svg viewBox={`0 0 ${PW} ${PH}`} role="group" aria-label={`Denah ${floorName[floor]}`} className="h-auto w-full min-w-[760px] overflow-hidden rounded-xl sm:min-w-0">
               <defs>
-                <filter id="plan-blur">
-                  <feGaussianBlur stdDeviation="3" />
-                </filter>
                 <filter id="office-blur" x="-5%" y="-5%" width="110%" height="110%">
                   <feGaussianBlur stdDeviation="11" />
                 </filter>
@@ -173,37 +174,22 @@ export function ShowroomMap({ zones, text }: { zones: ZoneText[]; text: MapText 
                 </clipPath>
               </defs>
 
-              {/* the picture: sharp on the ground floor tab, dimmed and blurred behind the second floor */}
-              <image
-                href={planSrc}
-                width={PW}
-                height={PH}
-                preserveAspectRatio="xMidYMid slice"
-                filter={ground ? undefined : "url(#plan-blur)"}
-                opacity={ground ? 1 : 0.35}
-                className="transition-opacity duration-300"
-              />
+              {/* the picture of the selected floor */}
+              <image href={planSrc} width={PW} height={PH} preserveAspectRatio="xMidYMid slice" />
 
-              {/* internal offices: the same picture blurred inside their outline, not selectable */}
-              <g aria-hidden clipPath="url(#office-clip)" style={{ pointerEvents: "none" }} opacity={ground ? 1 : 0.35}>
-                <image href={planSrc} width={PW} height={PH} preserveAspectRatio="xMidYMid slice" filter="url(#office-blur)" />
-                {internalRooms.map((r, i) => (
-                  <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill="#0a0720" fillOpacity={0.25} />
-                ))}
-              </g>
+              {/* ground floor only: internal offices, the same picture blurred inside their outline, not selectable */}
+              {ground ? (
+                <g aria-hidden clipPath="url(#office-clip)" style={{ pointerEvents: "none" }}>
+                  <image href={planSrc} width={PW} height={PH} preserveAspectRatio="xMidYMid slice" filter="url(#office-blur)" />
+                  {internalRooms.map((r, i) => (
+                    <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill="#0a0720" fillOpacity={0.25} />
+                  ))}
+                </g>
+              ) : null}
 
               {ground
                 ? groundZones.map((z) => <Zone key={z.id} zone={z} n={z.n} label={z.name} tag={z.tag} active={z.id === activeId} onSelect={() => select(z)} />)
-                : upperZones.map((z) => {
-                    const r = z.shape;
-                    return (
-                      <g key={z.id}>
-                        {/* a solid plate for the deck, so the hall below does not show through */}
-                        {r.kind === "rect" ? <rect aria-hidden x={r.x} y={r.y} width={r.w} height={r.h} rx={16} fill="#0f0b26" fillOpacity={0.88} /> : null}
-                        <Zone zone={z} n={z.n} label={z.name} tag={z.tag} active={z.id === activeId} alwaysTag onSelect={() => select(z)} />
-                      </g>
-                    );
-                  })}
+                : upperZones.map((z) => <Zone key={z.id} zone={z} n={z.n} label={z.name} tag={z.tag} active={z.id === activeId} alwaysTag onSelect={() => select(z)} />)}
             </svg>
           </div>
           {note ? <p className="mt-3 text-xs leading-relaxed text-muted">{note}</p> : null}

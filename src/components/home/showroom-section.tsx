@@ -34,6 +34,7 @@ export async function ShowroomSection() {
               floorUpper: showroom.floorUpper,
               swipeHint: showroom.swipeHint,
               planImage: showroom.planImage,
+              planImageUpper: showroom.planImageUpper,
               note: showroom.note,
             }}
           />

@@ -125,6 +125,7 @@ export const sections = [
       t("noPhoto", "Teks saat zona belum punya foto", 80),
       h("planPart", "Denah"),
       img("planImage", "Gambar denah", "Gambar denah tampak atas (bawaan 1784 × 621 px). Tombol zona dan bagian kantor yang diburamkan diletakkan mengikuti tata letak gambar bawaan, jadi gambar pengganti sebaiknya bertata letak dan berukuran sama."),
+      img("planImageUpper", "Gambar denah mezzanine", "Gambar denah mezzanine yang tampil saat tombol mezzanine dipilih (bawaan 1784 × 621 px, ukuran yang sama dengan denah lantai 1). Zona Kursi Penonton diletakkan mengikuti tata letak gambar bawaan."),
       t("floorGround", "Tombol lantai 1", 24),
       t("floorUpper", "Tombol mezzanine", 24),
       t("swipeHint", "Petunjuk geser denah (hanya di HP)", 100),
